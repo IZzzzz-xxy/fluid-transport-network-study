@@ -17,7 +17,8 @@ def inline(s):
     # bold / italic
     s = re.sub(r"\*\*([^*]+)\*\*", lambda m: f'<strong>{m.group(1)}</strong>', s)
     s = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", lambda m: f'<em>{m.group(1)}</em>', s)
-    # links
+    # images then links
+    s = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", lambda m: f'<img class="inline-img" src="{m.group(2).replace("../images/", "images/")}" alt="{m.group(1)}">', s)
     s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>', s)
     return s
 
@@ -50,6 +51,13 @@ def md_to_html(md, slug_prefix=""):
             slug = slug_prefix + "h" + str(len(headings) + 1)
             headings.append((lvl, text, slug))
             out.append(f'<h{lvl} id="{slug}">{inline(text)}</h{lvl}>')
+            i += 1; continue
+        # standalone image line
+        im = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)\s*$", stripped)
+        if im:
+            alt, src = im.group(1), im.group(2).replace("../images/", "images/")
+            cap = f'<figcaption>{inline(alt)}</figcaption>' if alt else ""
+            out.append(f'<figure class="fig"><img src="{src}" alt="{html.escape(alt, quote=True)}" loading="lazy">{cap}</figure>')
             i += 1; continue
         # hr
         if re.match(r"^-{3,}\s*$", stripped):
@@ -159,6 +167,10 @@ th,td{{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-al
 th{{background:var(--accent-bg);color:#1e3a8a;font-weight:600;white-space:nowrap}}
 tr:nth-child(even) td{{background:#fafbfc}}
 blockquote{{margin:14px 0;padding:10px 16px;background:#fffbeb;border-left:4px solid #f59e0b;border-radius:0 6px 6px 0;color:#78350f;font-size:14px}}
+.fig{{margin:18px 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;text-align:center}}
+.fig img{{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px}}
+.fig figcaption{{font-size:13px;color:var(--muted);margin-top:8px}}
+.inline-img{{max-width:100%;height:auto;vertical-align:middle}}
 hr{{border:none;border-top:1px solid var(--line);margin:26px 0}}
 a{{color:var(--accent)}}
 .hidden{{display:none!important}}
