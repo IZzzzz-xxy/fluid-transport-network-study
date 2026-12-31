@@ -4,8 +4,9 @@
 
 ## 在线阅读
 
-- GitHub Pages：[https://izzzzz-xxy.github.io/fluid-transport-network-study/](https://izzzzz-xxy.github.io/fluid-transport-network-study/)（如已开启）
-- 单文件 HTML：[流体输配管网_第4版_全知识点学习资料.html](./流体输配管网_第4版_全知识点学习资料.html)（下载后用浏览器打开，支持目录导航、关键词搜索、打印）
+- GitHub Pages：[https://izzzzz-xxy.github.io/fluid-transport-network-study/](https://izzzzz-xxy.github.io/fluid-transport-network-study/)
+- **PDF 版（194 页，含 77 幅核心插图）**：[流体输配管网_第4版_全知识点学习资料.pdf](https://izzzzz-xxy.github.io/fluid-transport-network-study/%E6%B5%81%E4%BD%93%E8%BE%93%E9%85%8D%E7%AE%A1%E7%BD%91_%E7%AC%AC4%E7%89%88_%E5%85%A8%E7%9F%A5%E8%AF%86%E7%82%B9%E5%AD%A6%E4%B9%A0%E8%B5%84%E6%96%99.pdf)（可直接下载/打印）
+- 网页版 HTML：[流体输配管网_第4版_全知识点学习资料.html](./流体输配管网_第4版_全知识点学习资料.html)（与 `images/` 一同使用，支持目录导航、关键词搜索、打印）
 
 ## 资料结构
 
