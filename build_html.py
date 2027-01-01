@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Build a single-file, self-contained HTML study guide from docs/*.md."""
 import os, re, html, json, glob
+import texrender
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(BASE, "docs")
@@ -11,7 +12,7 @@ def inline(s):
     # inline code
     s = re.sub(r"`([^`]+)`", lambda m: f'<code>{m.group(1)}</code>', s)
     # math $...$
-    s = re.sub(r"\$([^$]+)\$", lambda m: f'<span class="math">{m.group(1)}</span>', s)
+    s = re.sub(r"\$([^$]+)\$", lambda m: '<span class="math">' + texrender.render_inline(m.group(1)) + '</span>', s)
     # highlight ==...==
     s = re.sub(r"==([^=]+)==", lambda m: f'<mark>{m.group(1)}</mark>', s)
     # bold / italic
@@ -52,6 +53,15 @@ def md_to_html(md, slug_prefix=""):
             headings.append((lvl, text, slug))
             out.append(f'<h{lvl} id="{slug}">{inline(text)}</h{lvl}>')
             i += 1; continue
+        # display math $$ ... $$
+        if stripped.startswith("$$"):
+            buf = [stripped]
+            i += 1
+            while not (buf[-1].rstrip().endswith("$$") and (len(buf) > 1 or buf[0].count("$$") >= 2)) and i < n:
+                buf.append(lines[i].strip()); i += 1
+            tex = "\n".join(buf)
+            out.append('<div class="math-block">' + texrender.render(tex, escape=True, display=True) + '</div>')
+            continue
         # standalone image line
         im = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)\s*$", stripped)
         if im:
@@ -93,7 +103,7 @@ def md_to_html(md, slug_prefix=""):
             continue
         # paragraph
         buf = [stripped]; i += 1
-        while i < n and lines[i].strip() and not re.match(r"^(#{1,4}\s|\||>|```|\s*([-*+]|\d+\.)\s+|-{3,}\s*$)", lines[i]):
+        while i < n and lines[i].strip() and not re.match(r"^(#{1,4}\s|\||>|```|\$\$|\s*([-*+]|\d+\.)\s+|-{3,}\s*$)", lines[i]):
             buf.append(lines[i].strip()); i += 1
         out.append("<p>" + "<br>".join(inline(x) for x in buf) + "</p>")
     return "\n".join(out), headings
@@ -157,6 +167,26 @@ li{{margin:4px 0}}
 strong{{color:#111827}}
 mark{{background:var(--mark);padding:0 3px;border-radius:3px}}
 code{{font-family:"Cascadia Code",Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:4px;font-size:0.9em}}
+.math{{font-family:"Cambria Math","Times New Roman",serif;padding:0 1px}}
+.math-block{{font-family:"Cambria Math","Times New Roman",serif;font-size:16px;line-height:2.2;background:#fbfcfe;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:12px 18px;margin:12px 0;overflow-x:auto}}
+.frac{{display:inline-block;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.25}}
+.frac .num{{display:block;border-bottom:1px solid currentColor;padding:0 .3em}}
+.frac .den{{display:block;padding:0 .3em}}
+.sqrt .rad{{border-top:1px solid currentColor;padding:0 .12em}}
+.bar{{text-decoration:overline}}
+.underline{{text-decoration:underline}}
+.tex-text{{font-style:normal}}
+.tex-op{{font-style:normal;margin:0 .08em}}
+sup,sub{{font-size:.72em;line-height:0}}
+.cases{{display:inline-flex;align-items:center;vertical-align:middle}}
+.cases .brace{{font-size:2.4em;line-height:1;font-weight:300;margin-right:.1em}}
+.cases-body{{display:inline-flex;flex-direction:column;gap:2px;text-align:left}}
+.case-row{{display:flex;gap:1.2em}}
+.case-cell:first-child{{min-width:1.4em}}
+.matrix{{display:inline-flex;align-items:center;vertical-align:middle}}
+.matrix .m-open,.matrix .m-close{{font-size:2.2em;line-height:1;font-weight:300}}
+.m-body{{display:inline-flex;flex-direction:column;gap:2px;padding:0 .2em;text-align:center}}
+.matrix-row{{display:flex;gap:1em;justify-content:center}}
 .math{{font-family:"Cambria Math","Times New Roman",serif;font-style:italic;background:#f8fafc;padding:0 2px}}
 pre{{background:#f8fafc;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 18px;overflow-x:auto;margin:14px 0}}
 pre.formula{{font-family:"Cambria Math","Times New Roman",serif;font-size:15.5px;line-height:1.9;background:#fbfcfe}}
